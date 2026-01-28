@@ -1,0 +1,154 @@
+"use strict";
+function _export(target, all) {
+    for(var name in all)Object.defineProperty(target, name, {
+        enumerable: true,
+        get: all[name]
+    });
+}
+_export(exports, {
+    generate: function() {
+        return generate;
+    },
+    main: function() {
+        return main;
+    },
+    targetFile: function() {
+        return targetFile;
+    }
+});
+const _fs = require("fs");
+const _path = require("path");
+const _syntax = require("./syntax");
+const tab = '  ';
+const escapeMap = {
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;'
+};
+const escapeRegexp = /[&<>]/g;
+const escapeCharFn = (ch)=>escapeMap[ch] || ch;
+const captureKeys = [
+    'captures',
+    'beginCaptures',
+    'endCaptures'
+];
+const targetFile = (0, _path.resolve)(__dirname, 'nginx.tmLanguage');
+main();
+function main() {
+    const stream = (0, _fs.createWriteStream)(targetFile);
+    generate(stream);
+    stream.close();
+    console.log(`created '${targetFile}'`);
+}
+function generate(file) {
+    let currentTab = '';
+    const indent = ()=>currentTab += tab;
+    const outdent = ()=>currentTab = currentTab.slice(0, currentTab.length - tab.length);
+    const write = (input, indentType = 0)=>{
+        if (indentType < 0) outdent();
+        if (Array.isArray(input)) input = input.join('\n');
+        input = input.split('\n').map((it)=>`${currentTab}${it}`).join('\n') + '\n';
+        file.write(input);
+        if (indentType > 0) indent();
+    };
+    write([
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">',
+        '<plist version="1.0">',
+        '<dict>'
+    ], 1);
+    write(keyTag('fileTypes', 'array', _syntax.syntax.fileTypes.map((it)=>tag('string', it))));
+    write(keyTag('foldingStartMarker', 'string', _syntax.syntax.foldingStartMarker));
+    write(keyTag('foldingStopMarker', 'string', _syntax.syntax.foldingStopMarker));
+    write(keyTag('keyEquivalent', 'string', _syntax.syntax.keyEquivalent));
+    write(keyTag('name', 'string', _syntax.syntax.name));
+    //#region patterns
+    const patterns = [];
+    _syntax.syntax.patterns.forEach((it)=>Array.isArray(it) ? it.forEach((nested)=>nested && patterns.push(nested)) : it && patterns.push(it));
+    writePatterns(patterns);
+    //#endregion patterns
+    //#region repository
+    const repoKeys = Object.keys(_syntax.syntax.repository);
+    write(tag('key', 'repository'));
+    write('<dict>', 1);
+    for (const element of repoKeys){
+        const key = element;
+        const rule = _syntax.syntax.repository[key];
+        write(tag('key', key));
+        write('<dict>', 1);
+        writePatterns(rule.patterns);
+        write('</dict>', -1);
+    }
+    write('</dict>', -1);
+    //#endregion repository
+    write(keyTag('scopeName', 'string', _syntax.syntax.scopeName));
+    write(keyTag('uuid', 'string', _syntax.syntax.uuid));
+    write([
+        '</dict>',
+        '</plist>'
+    ], -1);
+    function writePatterns(patterns) {
+        write(tag('key', 'patterns'));
+        write('<array>', 1);
+        for (const element of patterns){
+            const pattern = element;
+            write('<dict>', 1);
+            if (pattern.comment) write(`<!-- ${pattern.comment.replace(escapeRegexp, escapeCharFn)} -->`);
+            if (pattern.include) {
+                write(keyTag('include', 'string', pattern.include));
+                write('</dict>', -1);
+                continue;
+            }
+            if (pattern.name) write(keyTag('name', 'string', pattern.name));
+            if (pattern.begin) write(keyTag('begin', 'string', pattern.begin));
+            if (pattern.end) write(keyTag('end', 'string', pattern.end));
+            if (pattern.match) write(keyTag('match', 'string', pattern.match));
+            captureKeys.forEach((key)=>{
+                if (!pattern[key]) return;
+                write(tag('key', key));
+                write('<dict>', 1);
+                const captures = pattern[key];
+                const capKeys = Object.keys(captures);
+                for (const element of capKeys){
+                    const capKey = element;
+                    let cap = captures[capKey];
+                    if (typeof cap === 'string') cap = {
+                        name: cap
+                    };
+                    write(keyTag(capKey, 'dict', keyTag('name', 'string', cap.name)));
+                }
+                write('</dict>', -1);
+            });
+            if (pattern.contentName) write(keyTag('contentName', 'string', pattern.contentName));
+            if (pattern.patterns) writePatterns(pattern.patterns);
+            write('</dict>', -1);
+        }
+        write('</array>', -1);
+    }
+    function keyTag(key, ...args) {
+        return [
+            tag('key', key),
+            tag(...args)
+        ];
+    }
+    function tag(tagName, content) {
+        if (!Array.isArray(content)) content = [
+            content
+        ];
+        content = content.map((it)=>{
+            if (Object.prototype.toString.call(it) === '[object RegExp]') {
+                it = String(it);
+                it = it.slice(1, it.length - 1);
+                return it.replace(escapeRegexp, escapeCharFn);
+            } else if (typeof it !== 'string') {
+                return String(it);
+            }
+            return it;
+        });
+        content = content.join('\n');
+        if (content.indexOf('\n') >= 0) content = '\n' + content.split('\n').map((it)=>`${tab}${it}`).join('\n') + '\n';
+        return `<${tagName}>${content}</${tagName}>`;
+    }
+}
+
+//# sourceMappingURL=generate-tmLanguage.js.map

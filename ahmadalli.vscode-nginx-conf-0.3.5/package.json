@@ -1,0 +1,197 @@
+{
+	"name": "vscode-nginx-conf",
+	"displayName": "NGINX Configuration Language Support",
+	"description": "Nginx configuration helper for Visual Studio Code with many features including syntax highlight, auto-complete, in-editor documents, embedded Lua block, and more",
+	"version": "0.3.5",
+	"license": "GPL-3.0",
+	"icon": "images/icon.png",
+	"galleryBanner": {
+		"color": "#E5FFEC",
+		"theme": "light"
+	},
+	"categories": [
+		"Snippets",
+		"Formatters",
+		"Programming Languages"
+	],
+	"keywords": [
+		"Nginx",
+		"OpenResty",
+		"Configuration",
+		"Auto-completion"
+	],
+	"publisher": "ahmadalli",
+	"author": "ahmadalli",
+	"contributors": [
+		{
+			"name": "Adrian Dischinger",
+			"url": "https://github.com/AdrianDsg"
+		},
+		{
+			"name": "Halil Özgür",
+			"url": "https://github.com/halilim"
+		},
+		{
+			"name": "tiansin",
+			"url": "https://github.com/tiansin"
+		},
+		{
+			"name": "Latif Sulistyo",
+			"url": "https://github.com/latipun7"
+		}
+	],
+	"main": "./out/extension/main.desktop.js",
+	"browser": "./out/extension/main.web.js",
+	"scripts": {
+		"build": "node scripts/run clean build:ts build:syntax build:web",
+		"build:dev": "node scripts/run build:ts build:syntax",
+		"build:ts": "swc -d out src --strip-leading-paths --copy-files",
+		"build:web": "webpack --mode production --devtool hidden-source-map",
+		"build:syntax": "node --enable-source-maps out/syntax/generate-tmLanguage",
+		"lint:types": "tsc",
+		"lint:eslint": "eslint --ext .js,.ts src test",
+		"clean": "node scripts/clean"
+	},
+	"extensionKind": [
+		"ui",
+		"workspace"
+	],
+	"extensionDependencies": [],
+	"dependencies": {},
+	"devDependencies": {
+		"@swc/cli": "^0.3.10",
+		"@swc/core": "^1.4.8",
+		"@types/node": "^20.11.28",
+		"@types/turndown": "^5.0.4",
+		"@types/vscode": "^1.64.0",
+		"axios": "^1",
+		"cheerio": "1.0.0-rc.12",
+		"html-minifier": "^4.0.0",
+		"https-proxy-agent": "^7",
+		"process": "^0.11.10",
+		"rimraf": "^5",
+		"swc-loader": "^0.2.6",
+		"turndown": "^7.1.2",
+		"typescript": "^5",
+		"webpack": "^5",
+		"webpack-cli": "^5"
+	},
+	"optionalDependencies": {
+		"@typescript-eslint/eslint-plugin": "^7",
+		"@typescript-eslint/parser": "^7",
+		"eslint": "^8",
+		"vsce": "^2"
+	},
+	"engines": {
+		"vscode": "^1.64.0"
+	},
+	"activationEvents": [
+		"onLanguage:nginx",
+		"onLanguage:lua"
+	],
+	"contributes": {
+		"languages": [
+			{
+				"id": "nginx",
+				"aliases": [
+					"NGINX Conf",
+					"NGINX",
+					"nginx"
+				],
+				"extensions": [
+					".conf",
+					".conf.default",
+					".conf.template",
+					"mime.types",
+					"fastcgi_params",
+					"scgi_params",
+					"uwsgi_params",
+					"nginx.conf",
+					".nginx"
+				],
+				"configuration": "./nginx.configuration.json"
+			}
+		],
+		"snippets": [
+			{
+				"language": "nginx",
+				"path": "./assets/snippets/nginx.json"
+			},
+			{
+				"language": "lua",
+				"path": "./assets/snippets/lua.json"
+			}
+		],
+		"grammars": [
+			{
+				"language": "nginx",
+				"scopeName": "source.nginx",
+				"path": "./out/syntax/nginx.tmLanguage",
+				"embeddedLanguages": {
+					"meta.embedded.block.lua": "lua"
+				}
+			}
+		],
+		"commands": [
+			{
+				"command": "nginx-conf-hint.showDocument",
+				"title": "%ext.command.goto-nginx-document%",
+				"shortTitle": "NginxDocs",
+				"category": "Nginx"
+			}
+		],
+		"configuration": [
+			{
+				"title": "%ext.config.title%",
+				"properties": {
+					"nginx-conf-hint.enableStrictCompletion": {
+						"title": "%ext.config.enable-strict-completion.title%",
+						"type": "boolean",
+						"default": true,
+						"description": "%ext.config.enable-strict-completion.description%"
+					},
+					"nginx-conf-hint.format.align": {
+						"title": "%ext.config.align.title%",
+						"type": "boolean",
+						"default": false,
+						"description": "%ext.config.align.description%"
+					},
+					"nginx-conf-hint.externalModules": {
+						"title": "%ext.config.extenal-modules.title%",
+						"type": "array",
+						"items": {
+							"enum": [
+								"lua",
+								"js"
+							]
+						},
+						"default": [],
+						"description": "%ext.config.extenal-modules.description%"
+					}
+				}
+			}
+		],
+		"menus": {
+			"editor/context": [
+				{
+					"when": "!inOutput && resourceLangId == 'nginx'",
+					"command": "nginx-conf-hint.showDocument",
+					"group": "navigation"
+				}
+			]
+		}
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/ahmadalli/vscode-nginx-conf"
+	},
+	"bugs": {
+		"url": "https://github.com/ahmadalli/vscode-nginx-conf/issues"
+	},
+	"homepage": "https://github.com/ahmadalli/vscode-nginx-conf",
+	"__metadata": {
+		"installedTimestamp": 1769521000763,
+		"targetPlatform": "undefined",
+		"size": 33144902
+	}
+}

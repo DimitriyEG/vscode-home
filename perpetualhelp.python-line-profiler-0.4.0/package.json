@@ -1,0 +1,102 @@
+{
+	"name": "python-line-profiler",
+	"displayName": "Python Line Profiler",
+	"description": "A vscode extension to configure, run, and visualize the results of line-profiler in Python",
+	"publisher": "PerpetualHelp",
+	"version": "0.4.0",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/PerpetualHelp/python-line-profiler"
+	},
+	"type": "commonjs",
+	"engines": {
+		"vscode": "^1.70.0"
+	},
+	"categories": [
+		"Other"
+	],
+	"activationEvents": [
+		"onLanguage:python"
+	],
+	"main": "./out/extension.js",
+	"icon": "icon.png",
+	"contributes": {
+		"commands": [
+			{
+				"command": "vscode-line-profiler.registerFunction",
+				"title": "Python Line Profiler: Register Function"
+			},
+			{
+				"command": "vscode-line-profiler.unregisterFunction",
+				"title": "Python Line Profiler: UnRegister Function"
+			},
+			{
+				"command": "vscode-line-profiler.runScript",
+				"title": "Python Line Profiler: Run Script"
+			}
+		],
+		"menus": {
+			"explorer/context": [
+				{
+					"when": "resourceLangId == python",
+					"command": "vscode-line-profiler.runScript",
+					"group": "1_profile"
+				}
+			],
+			"editor/context": [
+				{
+					"when": "resourceLangId == python",
+					"command": "vscode-line-profiler.registerFunction",
+					"group": "1_profile"
+				},
+				{
+					"when": "resourceLangId == python",
+					"command": "vscode-line-profiler.unregisterFunction",
+					"group": "1_profile"
+				}
+			]
+		}
+	},
+	"scripts": {
+		"vscode:prepublish": "npm run esbuild-base -- --minify && npm run python",
+		"compile": "tsc -p ./",
+		"watch": "npm run build && tsc -watch -p ./",
+		"pretest": "npm run compile && npm run lint",
+		"lint": "eslint src --ext ts",
+		"test": "node ./out/test/runTest.js",
+		"python": "cp ./src/extension.py ./out && cp ./src/model.py ./out && cp ./src/__init__.py ./out",
+		"build": "npm run compile && npm run python",
+		"esbuild-base": "esbuild ./src/extension.ts --bundle --outfile=out/extension.js --external:vscode --format=cjs --platform=node",
+		"esbuild": "npm run esbuild-base -- --sourcemap && npm run python",
+		"esbuild-watch": "npm run esbuild-base -- --sourcemap --watch",
+		"test-compile": "tsc -p ./"
+	},
+	"extensionDependencies": [
+		"ms-python.python"
+	],
+	"devDependencies": {
+		"@types/glob": "^7.2.0",
+		"@types/mocha": "^9.1.1",
+		"@types/node": "16.x",
+		"@types/vscode": "^1.70.0",
+		"@typescript-eslint/eslint-plugin": "^5.31.0",
+		"@typescript-eslint/parser": "^5.31.0",
+		"@vscode/test-electron": "^2.1.5",
+		"esbuild": "^0.15.7",
+		"eslint": "^8.20.0",
+		"glob": "^8.0.3",
+		"json-schema-to-typescript": "^11.0.2",
+		"mocha": "^10.0.0",
+		"typescript": "^4.7.4"
+	},
+	"dependencies": {
+		"@types/node-fetch": "2.x",
+		"node-fetch": "^2.6.7",
+		"vsce": "^2.11.0"
+	},
+	"__metadata": {
+		"installedTimestamp": 1763547012048,
+		"targetPlatform": "undefined",
+		"size": 626476
+	}
+}

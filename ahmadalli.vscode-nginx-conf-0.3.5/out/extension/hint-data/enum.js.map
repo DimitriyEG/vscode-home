@@ -1,0 +1,1 @@
+{"version":3,"sources":["../../../src/extension/hint-data/enum.ts"],"sourcesContent":["export const enum ManifestItemType {\n\tModuleNames = 1,\n\tDirective = 2,\n\tVariable = 3,\n\tDirectiveDetails = 4,\n\tVariableDetails = 5,\n\tHttpReqHeader = 6,\n\tHttpResHeader = 7,\n}\n"],"names":["ManifestItemType"],"mappings":";;;;;;;;UAAkBA;;;;;;;;GAAAA,qBAAAA"}

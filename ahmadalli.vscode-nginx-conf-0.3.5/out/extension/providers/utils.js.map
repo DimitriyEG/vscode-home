@@ -1,0 +1,1 @@
+{"version":3,"sources":["../../../src/extension/providers/utils.ts"],"sourcesContent":["export const NGINX_LANGUAGE_ID = 'nginx';\nexport const DOCUMENT_SELECTOR = [NGINX_LANGUAGE_ID];\n"],"names":["DOCUMENT_SELECTOR","NGINX_LANGUAGE_ID"],"mappings":";;;;;;;;IACaA,iBAAiB;eAAjBA;;IADAC,iBAAiB;eAAjBA;;;AAAN,MAAMA,oBAAoB;AAC1B,MAAMD,oBAAoB;IAACC;CAAkB"}
